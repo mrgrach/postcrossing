@@ -12,7 +12,8 @@
     "refresh": "bash scripts/refresh.sh",
     "deploy": "bash scripts/deploy.sh",
     "archive": "python3 scripts/archive.py",
-    "unknown": "python3 scripts/unknown-members.py"
+    "unknown": "python3 scripts/unknown-members.py",
+    "demo:setup": "node scripts/setup-demo.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.9",

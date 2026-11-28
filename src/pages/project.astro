@@ -16,6 +16,7 @@ const mine = new Map<string, Row>(
 
 const all = roster.countries;
 const got = all.filter((c) => (mine.get(c.code)?.received ?? 0) > 0);
+const demo = "demo" in summary && summary.demo;
 
 // Ordered by how thin the coverage is, so the gap leads rather than the haul.
 const groups = Object.keys(CONT)
@@ -42,12 +43,12 @@ function state(code: string) {
   <div class="sheet region">
     <div class="home-head">
       <h1 class="h1-sub">A postcard from every country</h1>
-      <p class="lede">
+      {demo ? <p class="lede">Explore fictional postcard coverage by country.</p> : <p class="lede">
         {got.length} countries have written to me. The interesting number is the other one:
         I have more than half of Europe and {groups[0].have} of {groups[0].total} of Africa.
         That gap is not really about me — it is the shape of Postcrossing's own membership,
         showing through one mailbox.
-      </p>
+      </p>}
     </div>
 
     <p class="home-run" style="margin-top:var(--s-6)">
