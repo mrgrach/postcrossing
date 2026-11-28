@@ -1,0 +1,529 @@
+{
+  "generated": 0,
+  "topCities": [
+    {
+      "city": "Berlin",
+      "region": "",
+      "place": "Berlin",
+      "country": "Germany",
+      "n": 6
+    },
+    {
+      "city": "Tokyo",
+      "region": "",
+      "place": "Tokyo",
+      "country": "Japan",
+      "n": 6
+    },
+    {
+      "city": "São Paulo",
+      "region": "",
+      "place": "São Paulo",
+      "country": "Brazil",
+      "n": 6
+    },
+    {
+      "city": "Sydney",
+      "region": "",
+      "place": "Sydney",
+      "country": "Australia",
+      "n": 6
+    },
+    {
+      "city": "Paris",
+      "region": "",
+      "place": "Paris",
+      "country": "France",
+      "n": 6
+    },
+    {
+      "city": "Toronto",
+      "region": "",
+      "place": "Toronto",
+      "country": "Canada",
+      "n": 6
+    }
+  ],
+  "cities": 6,
+  "totals": {
+    "cards": 36,
+    "sent": 18,
+    "received": 18,
+    "countries": 6,
+    "partners": 36,
+    "partnersUnknown": 0,
+    "partnersGone": 0,
+    "sentTo": 18,
+    "receivedFrom": 18,
+    "mutual": 0,
+    "km": 187200,
+    "miles": 116322
+  },
+  "perYear": [
+    {
+      "year": 2015,
+      "sent": 2,
+      "received": 1
+    },
+    {
+      "year": 2016,
+      "sent": 1,
+      "received": 2
+    },
+    {
+      "year": 2017,
+      "sent": 2,
+      "received": 1
+    },
+    {
+      "year": 2018,
+      "sent": 1,
+      "received": 2
+    },
+    {
+      "year": 2019,
+      "sent": 2,
+      "received": 1
+    },
+    {
+      "year": 2020,
+      "sent": 1,
+      "received": 2
+    },
+    {
+      "year": 2021,
+      "sent": 2,
+      "received": 1
+    },
+    {
+      "year": 2022,
+      "sent": 1,
+      "received": 2
+    },
+    {
+      "year": 2023,
+      "sent": 2,
+      "received": 1
+    },
+    {
+      "year": 2024,
+      "sent": 1,
+      "received": 2
+    },
+    {
+      "year": 2025,
+      "sent": 2,
+      "received": 1
+    },
+    {
+      "year": 2026,
+      "sent": 1,
+      "received": 2
+    }
+  ],
+  "topCountries": [
+    {
+      "code": "DE",
+      "name": "Germany",
+      "sent": 6,
+      "received": 0,
+      "km": 27600,
+      "total": 6,
+      "medianDays": 11,
+      "cities": 1,
+      "topCity": {
+        "place": "Berlin",
+        "n": 6
+      },
+      "firstYear": 2015,
+      "lastYear": 2025
+    },
+    {
+      "code": "JP",
+      "name": "Japan",
+      "sent": 0,
+      "received": 6,
+      "km": 29040,
+      "total": 6,
+      "medianDays": 12,
+      "cities": 1,
+      "topCity": {
+        "place": "Tokyo",
+        "n": 6
+      },
+      "firstYear": 2015,
+      "lastYear": 2025
+    },
+    {
+      "code": "BR",
+      "name": "Brazil",
+      "sent": 6,
+      "received": 0,
+      "km": 30480,
+      "total": 6,
+      "medianDays": 13,
+      "cities": 1,
+      "topCity": {
+        "place": "São Paulo",
+        "n": 6
+      },
+      "firstYear": 2015,
+      "lastYear": 2025
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "sent": 0,
+      "received": 6,
+      "km": 31920,
+      "total": 6,
+      "medianDays": 14,
+      "cities": 1,
+      "topCity": {
+        "place": "Sydney",
+        "n": 6
+      },
+      "firstYear": 2016,
+      "lastYear": 2026
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "sent": 6,
+      "received": 0,
+      "km": 33360,
+      "total": 6,
+      "medianDays": 15,
+      "cities": 1,
+      "topCity": {
+        "place": "Paris",
+        "n": 6
+      },
+      "firstYear": 2016,
+      "lastYear": 2026
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "sent": 0,
+      "received": 6,
+      "km": 34800,
+      "total": 6,
+      "medianDays": 16,
+      "cities": 1,
+      "topCity": {
+        "place": "Toronto",
+        "n": 6
+      },
+      "firstYear": 2016,
+      "lastYear": 2026
+    }
+  ],
+  "allCountries": [
+    {
+      "code": "DE",
+      "name": "Germany",
+      "sent": 6,
+      "received": 0,
+      "km": 27600,
+      "total": 6,
+      "medianDays": 11,
+      "cities": 1,
+      "topCity": {
+        "place": "Berlin",
+        "n": 6
+      },
+      "firstYear": 2015,
+      "lastYear": 2025
+    },
+    {
+      "code": "JP",
+      "name": "Japan",
+      "sent": 0,
+      "received": 6,
+      "km": 29040,
+      "total": 6,
+      "medianDays": 12,
+      "cities": 1,
+      "topCity": {
+        "place": "Tokyo",
+        "n": 6
+      },
+      "firstYear": 2015,
+      "lastYear": 2025
+    },
+    {
+      "code": "BR",
+      "name": "Brazil",
+      "sent": 6,
+      "received": 0,
+      "km": 30480,
+      "total": 6,
+      "medianDays": 13,
+      "cities": 1,
+      "topCity": {
+        "place": "São Paulo",
+        "n": 6
+      },
+      "firstYear": 2015,
+      "lastYear": 2025
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "sent": 0,
+      "received": 6,
+      "km": 31920,
+      "total": 6,
+      "medianDays": 14,
+      "cities": 1,
+      "topCity": {
+        "place": "Sydney",
+        "n": 6
+      },
+      "firstYear": 2016,
+      "lastYear": 2026
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "sent": 6,
+      "received": 0,
+      "km": 33360,
+      "total": 6,
+      "medianDays": 15,
+      "cities": 1,
+      "topCity": {
+        "place": "Paris",
+        "n": 6
+      },
+      "firstYear": 2016,
+      "lastYear": 2026
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "sent": 0,
+      "received": 6,
+      "km": 34800,
+      "total": 6,
+      "medianDays": 16,
+      "cities": 1,
+      "topCity": {
+        "place": "Toronto",
+        "n": 6
+      },
+      "firstYear": 2016,
+      "lastYear": 2026
+    }
+  ],
+  "travelDays": {
+    "sent": [
+      {
+        "from": 0,
+        "to": 3,
+        "n": 0
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "n": 0
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "n": 2
+      },
+      {
+        "from": 7,
+        "to": 10,
+        "n": 4
+      },
+      {
+        "from": 10,
+        "to": 14,
+        "n": 4
+      },
+      {
+        "from": 14,
+        "to": 21,
+        "n": 4
+      },
+      {
+        "from": 21,
+        "to": 30,
+        "n": 4
+      },
+      {
+        "from": 30,
+        "to": 45,
+        "n": 0
+      },
+      {
+        "from": 45,
+        "to": 60,
+        "n": 0
+      },
+      {
+        "from": 60,
+        "to": 90,
+        "n": 0
+      },
+      {
+        "from": 90,
+        "to": 1000000,
+        "n": 0
+      }
+    ],
+    "received": [
+      {
+        "from": 0,
+        "to": 3,
+        "n": 0
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "n": 0
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "n": 2
+      },
+      {
+        "from": 7,
+        "to": 10,
+        "n": 2
+      },
+      {
+        "from": 10,
+        "to": 14,
+        "n": 4
+      },
+      {
+        "from": 14,
+        "to": 21,
+        "n": 6
+      },
+      {
+        "from": 21,
+        "to": 30,
+        "n": 4
+      },
+      {
+        "from": 30,
+        "to": 45,
+        "n": 0
+      },
+      {
+        "from": 45,
+        "to": 60,
+        "n": 0
+      },
+      {
+        "from": 60,
+        "to": 90,
+        "n": 0
+      },
+      {
+        "from": 90,
+        "to": 1000000,
+        "n": 0
+      }
+    ]
+  },
+  "distance": [
+    {
+      "from": 0,
+      "to": 1000,
+      "n": 0
+    },
+    {
+      "from": 1000,
+      "to": 2500,
+      "n": 7
+    },
+    {
+      "from": 2500,
+      "to": 5000,
+      "n": 10
+    },
+    {
+      "from": 5000,
+      "to": 7500,
+      "n": 11
+    },
+    {
+      "from": 7500,
+      "to": 10000,
+      "n": 8
+    },
+    {
+      "from": 10000,
+      "to": 12500,
+      "n": 0
+    },
+    {
+      "from": 12500,
+      "to": 15000,
+      "n": 0
+    },
+    {
+      "from": 15000,
+      "to": 1000000,
+      "n": 0
+    }
+  ],
+  "origins": [
+    {
+      "name": "London",
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "n": 36
+    }
+  ],
+  "records": {
+    "fastest": {
+      "id": "DEMO-0001",
+      "dir": "sent",
+      "country_name": "Germany",
+      "days": 5,
+      "km": 1000,
+      "miles": 621,
+      "received": 1421280000
+    },
+    "slowest": {
+      "id": "DEMO-0024",
+      "dir": "received",
+      "country_name": "Canada",
+      "days": 28,
+      "km": 6520,
+      "miles": 4051,
+      "received": 1663200000
+    },
+    "farthest": {
+      "id": "DEMO-0036",
+      "dir": "received",
+      "country_name": "Canada",
+      "days": 16,
+      "km": 9400,
+      "miles": 5841,
+      "received": 1789430400
+    },
+    "nearest": {
+      "id": "DEMO-0001",
+      "dir": "sent",
+      "country_name": "Germany",
+      "days": 5,
+      "km": 1000,
+      "miles": 621,
+      "received": 1421280000
+    }
+  },
+  "medianDays": {
+    "sent": 13,
+    "received": 14
+  },
+  "demo": true
+}

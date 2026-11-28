@@ -36,6 +36,22 @@ This project is under active development.
 
 It started as a personal hobby project combining my interest in Postcrossing, data visualization, and software development.
 
+## Run the demo locally
+
+Install Node.js 24, then run:
+
+```bash
+npm install
+npm run demo:setup
+npm run dev
+```
+
+Open the local address printed by Astro. The demo uses fictional journeys and postcard IDs. The setup command stops if any destination file already exists. Use a fresh checkout for the demo if you already have personal data in this project.
+
+The map's land and labels also need the local basemap and fonts. Install the [pmtiles CLI](https://github.com/protomaps/go-pmtiles) and run `bash scripts/fetch-basemap.sh`. The first download is approximately 43 MB. Without it the data and charts still load, but the basemap is missing.
+
+Run `npm run build` for a production build.
+
 ## Privacy
 
 The public repository does not include personal postcard archives, authentication credentials, or private user information.

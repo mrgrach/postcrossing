@@ -13,7 +13,8 @@
     "deploy": "bash scripts/deploy.sh",
     "archive": "python3 scripts/archive.py",
     "unknown": "python3 scripts/unknown-members.py",
-    "check": "astro check"
+    "check": "astro check",
+    "demo:setup": "node scripts/setup-demo.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.9",
