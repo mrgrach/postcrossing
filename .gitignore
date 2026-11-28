@@ -42,3 +42,6 @@ logs/
 # a scrape the guard in scripts/refresh.sh refused to merge
 data/raw.rejected.json
 data/raw.json.prev
+
+# Local agent instructions
+/AGENTS.md
