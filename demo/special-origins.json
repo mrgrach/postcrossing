@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "key": "demo",
+      "label": "Example postal origins",
+      "blurb": "A fictional example for the demo.",
+      "origins": [
+        {
+          "code": "DEMO",
+          "name": "Example origin",
+          "detail": "Fictional location",
+          "card": null,
+          "on": null
+        }
+      ]
+    }
+  ]
+}

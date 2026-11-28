@@ -5,6 +5,7 @@ import summary from "../../public/data/summary.json";
 
 const n = new Intl.NumberFormat("en-US");
 const t = summary.totals;
+const demo = "demo" in summary && summary.demo;
 const km = `${(t.km / 1e6).toFixed(1)}M`;
 const mi = `${(t.miles / 1e6).toFixed(1)}M`;
 ---
@@ -34,13 +35,13 @@ const mi = `${(t.miles / 1e6).toFixed(1)}M`;
   </div>
 
   <div class="sheet home-story">
-    <p class="lede">
+    {demo ? <p class="lede">Explore {n.format(t.cards)} fictional postcard journeys across {t.countries} countries.</p> : <p class="lede">
       {n.format(t.sent)} sent and {n.format(t.received)} received since 2015, across {t.countries}
       countries. Each one is an arc from wherever I was standing to whoever opened the mailbox.
       They are two separate crowds: {n.format(t.sentTo)} people I wrote to, {n.format(t.receivedFrom)}
       who wrote to me, and not one name on both lists. In eleven years the draw has never handed
       me the same person twice.
-    </p>
+    </p>}
     <p class="home-run">
       {/* The 2,946 above is POSTCARDS. The people figures are smaller and were
           being read as postcard counts, because "wrote to / heard from" never

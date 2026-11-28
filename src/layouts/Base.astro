@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { BASEMAP } from "../lib/basemap";
+import summary from "../../public/data/summary.json";
 
 interface Props { title: string; description?: string }
 const { title, description = "A decade of postcards, mapped." } = Astro.props;
@@ -71,6 +72,7 @@ const inMore = more.some((m) => path.startsWith(m.href));
       </div>
     </nav>
 
+    {("demo" in summary && summary.demo) && <p role="status" style="text-align:center;padding:0.5rem;margin:0;background:#f5df9c;color:#222">Demo data · postcard journeys and totals are fictional.</p>}
     <main><slot /></main>
 
     <footer class="foot">
