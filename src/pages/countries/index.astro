@@ -21,8 +21,8 @@ const max = Math.max(...rows.map((r) => r.total));
       <span class="count" id="shown">{rows.length} shown</span>
     </div>
 
-    <!-- Sorting and filtering are progressive: without JS this is a plain table,
-         already ordered by volume. 61 rows, so no island and no hydration. -->
+    {/* Sorting and filtering are progressive: without JS this is a plain table,
+         already ordered by volume. 61 rows, so no island and no hydration. */}
     <div class="scrollx">
     <table class="data countries sortable" id="t">
       <thead>
@@ -68,6 +68,7 @@ const max = Math.max(...rows.map((r) => r.total));
         ))}
       </tbody>
     </table>
+  </div>
   </div>
 
   <script is:inline>
