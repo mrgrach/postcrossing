@@ -1,0 +1,195 @@
+---
+import Base from "../layouts/Base.astro";
+import summary from "../../public/data/summary.json";
+import roster from "../data/countries.json";
+import special from "../../config/special-origins.json";
+
+const CONT: Record<string, string> = {
+  EU: "Europe", AS: "Asia", AF: "Africa",
+  NA: "North America", SA: "South America", OC: "Oceania",
+};
+
+type Row = { code: string; name: string; received?: number; sent?: number };
+const mine = new Map<string, Row>(
+  (summary.allCountries as Row[]).map((c) => [c.code, c]),
+);
+
+const all = roster.countries;
+const got = all.filter((c) => (mine.get(c.code)?.received ?? 0) > 0);
+
+// Ordered by how thin the coverage is, so the gap leads rather than the haul.
+const groups = Object.keys(CONT)
+  .map((k) => {
+    const list = all.filter((c) => c.continent === k);
+    const have = list.filter((c) => (mine.get(c.code)?.received ?? 0) > 0);
+    return { key: k, label: CONT[k], list, have: have.length, total: list.length };
+  })
+  .sort((a, b) => a.have / a.total - b.have / b.total);
+
+const un = all.filter((c) => c.un);
+const gotUn = un.filter((c) => (mine.get(c.code)?.received ?? 0) > 0);
+const n = new Intl.NumberFormat("en-US");
+
+function state(code: string) {
+  const r = mine.get(code);
+  if ((r?.received ?? 0) > 0) return "have";
+  if ((r?.sent ?? 0) > 0) return "sent";
+  return "none";
+}
+---
+<Base title="A postcard from every country"
+      description="Which countries have written to me, and the far larger number that have not.">
+  <div class="sheet region">
+    <div class="home-head">
+      <h1 class="h1-sub">A postcard from every country</h1>
+      <p class="lede">
+        {got.length} countries have written to me. The interesting number is the other one:
+        I have more than half of Europe and {groups[0].have} of {groups[0].total} of Africa.
+        That gap is not really about me — it is the shape of Postcrossing's own membership,
+        showing through one mailbox.
+      </p>
+    </div>
+
+    <p class="home-run" style="margin-top:var(--s-6)">
+      <span><b>{got.length} / {all.length}</b> countries and territories</span>
+      <span><b>{gotUn.length} / {un.length}</b> UN member states</span>
+      <span><b>{n.format(summary.totals.received)}</b> cards received</span>
+    </p>
+  </div>
+
+  <div class="sheet region" style="padding-top:0">
+    {groups.map((g) => (
+      <section class="proj-group">
+        <div class="proj-head">
+          <h2 class="h2">{g.label}</h2>
+          <span class="proj-frac"><b>{g.have}</b> / {g.total}</span>
+          <span class="proj-rail" aria-hidden="true">
+            <i style={`width:${(100 * g.have) / g.total}%`}></i>
+          </span>
+        </div>
+        <ul class="proj-grid">
+          {g.list.map((c) => {
+            const s = state(c.code);
+            const row = mine.get(c.code);
+            const recd = row?.received ?? 0;
+            const sent = row?.sent ?? 0;
+            // The line under the country name in the tooltip. Written out in
+            // full rather than as "3/0", because the whole point of this page
+            // is which direction the mail actually went.
+            const detail = s === "have"
+              ? `${n.format(recd)} received` + (sent > 0 ? `, ${n.format(sent)} sent` : ", never written to")
+              : s === "sent"
+              ? `${n.format(sent)} sent, nothing back yet`
+              : "no postcard yet";
+            const label = `${c.name} — ${detail}`;
+            return (
+              <li class={`proj-cell is-${s}${c.un ? "" : " is-territory"}`}
+                  data-name={c.name} data-detail={detail}
+                  data-kind={c.un ? "" : "territory"}>
+                {s === "none"
+                  ? <span tabindex="0" aria-label={label}>{c.code}</span>
+                  : <a href={`/countries/${c.code.toLowerCase()}/`} aria-label={label}>{c.code}</a>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+
+    {special.groups.map((g) => {
+      const have = g.origins.filter((o) => o.card).length;
+      return (
+        <section class="proj-group">
+          <div class="proj-head">
+            <h2 class="h2">{g.label}</h2>
+            <span class="proj-frac"><b>{have}</b> / {g.origins.length}</span>
+            <span class="proj-rail" aria-hidden="true">
+              <i style={`width:${(100 * have) / g.origins.length}%`}></i>
+            </span>
+          </div>
+          <p class="note" style="margin:0 0 var(--s-3)">{g.blurb}</p>
+          <ul class="proj-grid proj-grid-wide">
+            {g.origins.map((o) => (
+              <li class={`proj-cell proj-cell-wide is-${o.card ? "have" : "none"}`}
+                  data-name={o.name}
+                  data-detail={o.card ? `${o.card}${o.on ? ` · ${o.on}` : ""}` : `${o.detail} — none yet`}
+                  data-kind="">
+                <span tabindex="0" aria-label={`${o.name} — ${o.card ? o.card : "no postcard yet"}`}>
+                  {o.code}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+
+    <div id="tip" role="tooltip" hidden>
+      <b id="tip-name"></b>
+      <span id="tip-detail"></span>
+      <span id="tip-terr">territory, not a UN member state</span>
+    </div>
+
+    <p class="note" style="margin-top:var(--s-6)">
+      Filled means a card has arrived from there; an outline means I have written but heard
+      nothing back. Dimmed codes are territories with their own postal service rather than
+      UN member states — Postcrossing treats them as separate origins, so they are counted
+      separately here too. The United Nations offices below them are postal authorities
+      rather than countries, so they are tracked by hand in <code>config/special-origins.json</code>
+      and deliberately left out of the counts above. Every filled square will eventually
+      hold the card itself.
+    </p>
+  </div>
+</Base>
+
+<script is:inline>
+  // Native title= tooltips are slow, unstyleable and never appear on touch —
+  // and this page is 245 two-letter codes, so the tooltip IS the label. Hence a
+  // real one: hover and keyboard focus on a pointer, tap on touch.
+  (function () {
+    const tip = document.getElementById("tip");
+    const name = document.getElementById("tip-name");
+    const detail = document.getElementById("tip-detail");
+    const terr = document.getElementById("tip-terr");
+    if (!tip) return;
+    let open = null;
+
+    function show(cell) {
+      open = cell;
+      name.textContent = cell.dataset.name;
+      detail.textContent = cell.dataset.detail;
+      terr.hidden = cell.dataset.kind !== "territory";
+      tip.hidden = false;
+      // Measure first, then place: a cell in the last column would otherwise
+      // push the tooltip off the right edge, and one in the top row off the top.
+      const c = cell.getBoundingClientRect();
+      const t = tip.getBoundingClientRect();
+      const pad = 8;
+      let x = c.left + c.width / 2 - t.width / 2;
+      x = Math.max(pad, Math.min(x, document.documentElement.clientWidth - t.width - pad));
+      let y = c.top - t.height - 8;
+      if (y < pad) y = c.bottom + 8;          // flip below when there is no room above
+      tip.style.left = Math.round(x + window.scrollX) + "px";
+      tip.style.top = Math.round(y + window.scrollY) + "px";
+    }
+    function hide() { open = null; tip.hidden = true; }
+
+    for (const cell of document.querySelectorAll(".proj-cell")) {
+      cell.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") show(cell); });
+      cell.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hide(); });
+      cell.addEventListener("focusin", () => show(cell));
+      cell.addEventListener("focusout", hide);
+      // Touch: first tap shows the tooltip, a second tap on the same cell
+      // follows the link. Without this the code is unreadable on a phone —
+      // you would open a country page to find out which country it was.
+      cell.addEventListener("click", (e) => {
+        if (!matchMedia("(hover: none)").matches) return;
+        if (open !== cell) { e.preventDefault(); show(cell); }
+      });
+    }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".proj-cell")) hide(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    addEventListener("scroll", () => { if (open) show(open); }, { passive: true });
+    addEventListener("resize", hide);
+  })();
+</script>

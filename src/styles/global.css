@@ -1,0 +1,606 @@
+/* ===========================================================================
+   BEZEL — the page is a panel, the map is the lit screen set into it.
+
+   Colour budget: the site has exactly THREE places a chromatic pixel is legal:
+   the map's arcs, the chart marks, and the 10px legend swatches. Nothing else
+   is coloured — links are ink plus a rule, the focus ring is ink, the brand has
+   no accent. That is what keeps the map the loudest thing on every page.
+
+   The two data hues are locked (validated for colour-vision deficiency against
+   both surfaces) and are never re-hued, desaturated or used for UI:
+     sent      #2a78d6 light / #3987e5 dark
+     received  #eb6834 light / #d95926 dark
+   Light-mode received is 3.04:1 on --surface-1 but only 2.78:1 on --surface-0
+   and 2.53:1 on --surface-2, so every light-mode mark or swatch MUST sit on
+   --surface-1. Figures keep an inset for exactly this reason.
+   =========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* one hue family, both modes: blue-grey ~212deg, 3-6% saturation, so the page
+     reads as the housing around the map's blue-black rather than paper under it */
+  --surface-0:   light-dark(#edeff2, #0e1114);   /* page            */
+  --surface-1:   light-dark(#f8f9fb, #161a1f);   /* inset, figures  */
+  --surface-2:   light-dark(#e1e5ea, #1e242b);   /* wells, controls */
+  --line:        light-dark(#d7dce2, #272e36);   /* hairlines       */
+  --line-strong: light-dark(#767e88, #666f7a);   /* control borders, >=3:1 */
+  --text-1:      light-dark(#14171a, #e9edf1);
+  --text-2:      light-dark(#474d55, #b2bac3);
+  --text-3:      light-dark(#5e656e, #868e98);   /* >=4.5:1 on all three surfaces */
+
+  --sent:     light-dark(#2a78d6, #3987e5);
+  --received: light-dark(#eb6834, #d95926);
+
+  /* the map keeps its own ground in BOTH modes: on a light basemap the orange
+     series sits at ~2.8:1, on this it reaches ~4.9:1 — a 1.7x gain on the weaker
+     series bought with one background colour */
+  --map-bg: #0b0e12;
+
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* type scale — nothing between these steps ships */
+  --t-100: 0.75rem;     --t-200: 0.8125rem;   --t-300: 0.9375rem;
+  --t-400: 1rem;        --t-500: 1.125rem;    --t-600: 1.375rem;
+  --t-700: 1.75rem;     --t-800: clamp(2.25rem, 4.5vw, 3.25rem);
+
+  /* spacing — 4px base */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
+
+  --w-page: 1200px;
+  --w-wide: 1560px;
+  --w-text: 66ch;
+  --gutter: 20px;
+  --radius: 4px;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: var(--t-400);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; }
+
+/* Links are ink plus a rule. No colour, anywhere, for UI. */
+a { color: inherit; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--text-1); }
+
+:focus-visible { outline: 2px solid var(--text-1); outline-offset: 2px; }
+
+/* --- structure ------------------------------------------------------------ */
+.sheet { max-width: var(--w-page); margin-inline: auto; padding-inline: var(--gutter); }
+/* the map is a SIBLING of the content sheets, not a child — being the only
+   element that breaks the grid is what makes it the centrepiece */
+.plate { max-width: var(--w-wide); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* --- masthead ------------------------------------------------------------- */
+.nav {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--surface-0) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner { display: flex; align-items: center; gap: var(--s-5); height: 56px; }
+.brand {
+  font-family: var(--font-mono); font-size: var(--t-200); font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-right: auto; text-decoration: none;
+}
+.nav a.link {
+  font-family: var(--font-mono); font-size: var(--t-200);
+  text-decoration: none; color: var(--text-3);
+}
+.nav a.link:hover { color: var(--text-1); }
+.nav a.link[aria-current="page"] { color: var(--text-1); }
+
+.foot {
+  border-top: 1px solid var(--line);
+  margin-top: var(--s-8); padding-block: var(--s-6);
+  color: var(--text-3); font-family: var(--font-mono); font-size: var(--t-100);
+}
+.foot p { margin: 0 0 var(--s-1); }
+
+/* --- type ----------------------------------------------------------------- */
+.h1 {
+  font-size: var(--t-800); font-weight: 500; line-height: 1.05;
+  letter-spacing: -0.025em; margin: 0 0 var(--s-4); max-width: 20ch;
+}
+.h1-sub { font-size: var(--t-700); font-weight: 500; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 var(--s-3); }
+.h2 { font-size: var(--t-600); font-weight: 500; letter-spacing: -0.015em; margin: 0 0 var(--s-1); }
+.lede { color: var(--text-2); font-size: var(--t-500); max-width: var(--w-text); margin: 0; }
+.note { color: var(--text-3); font-size: var(--t-200); max-width: 60ch; margin: 0; }
+.mono { font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-3); }
+
+/* every numeral the reader compares or copies is mono; a sentence is never mono */
+.num { font-family: var(--font-mono); font-weight: 500; }
+
+/* doubled class: .card and figure.card set margin: 0 and would otherwise win */
+.stack-5.stack-5 > * + * { margin-top: var(--s-5); }
+.stack-7.stack-7 > * + * { margin-top: var(--s-7); }
+.region { padding-block: var(--s-7); }
+
+/* --- stat row ------------------------------------------------------------- */
+.stats {
+  display: grid; gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+}
+.stat { background: var(--surface-1); padding: var(--s-4) var(--s-5); }
+.stat .n {
+  font-family: var(--font-mono); font-weight: 500; font-size: var(--t-700);
+  line-height: 1.1; letter-spacing: -0.02em; display: block;
+}
+.stat .l {
+  font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-3);
+  margin-top: var(--s-1); display: block;
+}
+
+/* --- figures & cards ------------------------------------------------------ */
+.card, figure.card {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--s-5);
+  margin: 0;
+}
+.grid { display: grid; gap: var(--s-4); }
+
+.legend {
+  display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-3);
+}
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: var(--s-2); vertical-align: -1px; }
+
+table.data { border-collapse: collapse; font-size: var(--t-200); width: 100%; }
+table.data th {
+  text-align: left; font-weight: 500; color: var(--text-3);
+  font-family: var(--font-mono); font-size: var(--t-100);
+  padding: 0 var(--s-4) var(--s-2) 0; border-bottom: 1px solid var(--line);
+}
+table.data td { padding: var(--s-1) var(--s-4) var(--s-1) 0; border-bottom: 1px solid var(--line); }
+table.data td.n { font-family: var(--font-mono); text-align: right; padding-right: 0; }
+
+/* --- filter bar ----------------------------------------------------------- */
+.filters { display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-end; }
+.fgroup { display: flex; flex-direction: column; gap: var(--s-2); min-width: 130px; }
+.flabel { font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-3); }
+
+.seg { display: flex; gap: var(--s-2); }
+.seg button {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  font: inherit; font-family: var(--font-mono); font-size: var(--t-200);
+  cursor: pointer; padding: var(--s-2) var(--s-3); border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text-3);
+}
+/* The swatch keeps FULL chroma in both states. It is a locked series colour and
+   must never be dimmed to signal UI state — off/on is carried by the button's
+   surface, border and text instead. */
+.seg button i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.seg button[aria-pressed="true"] {
+  background: var(--surface-1); color: var(--text-1); border-color: var(--line-strong);
+}
+
+.filters input[type="range"] { width: 120px; accent-color: var(--text-1); }
+.filters select, .filters input[type="search"] {
+  font: inherit; font-family: var(--font-mono); font-size: var(--t-200);
+  padding: var(--s-2) var(--s-3); border-radius: var(--radius);
+  border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text-1);
+  max-width: 260px;
+}
+.btn {
+  font: inherit; font-family: var(--font-mono); font-size: var(--t-200); cursor: pointer;
+  padding: var(--s-2) var(--s-3); border-radius: var(--radius);
+  border: 1px solid var(--line-strong); background: transparent; color: var(--text-2);
+}
+.btn:hover { color: var(--text-1); background: var(--surface-2); }
+/* fixed width so the live count cannot reflow the bar on every keystroke */
+.count { font-family: var(--font-mono); font-size: var(--t-200); color: var(--text-3); }
+.count b { color: var(--text-1); font-weight: 500; display: inline-block; min-width: 5ch; text-align: right; }
+
+/* --- prose / blog --------------------------------------------------------- */
+.prose { max-width: var(--w-text); }
+.prose h2 { font-size: var(--t-600); font-weight: 500; letter-spacing: -0.015em; margin-top: 2em; }
+.prose p { color: var(--text-2); }
+.prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 1px 5px; border-radius: 3px; }
+.postlist { list-style: none; padding: 0; margin: 0; }
+.postlist a { display: block; padding: var(--s-5) 0; text-decoration: none; border-bottom: 1px solid var(--line); }
+.postlist a:hover .h2 { text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- motion --------------------------------------------------------------- */
+/* The map moves. The housing does not. No scroll reveals, no stagger, no
+   count-up on the figures. */
+.fade-in { animation: fade 240ms cubic-bezier(.2,0,.2,1) both; }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+@media (max-width: 720px) {
+  :root { --gutter: 16px; }
+  .nav-inner { gap: var(--s-4); }
+  .filters { gap: var(--s-4); }
+  .filters input[type="range"] { width: 96px; }
+}
+
+/* postcard ids link out to their page on Postcrossing */
+.cardlink { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
+.cardlink:hover { color: var(--text-1); text-decoration-color: var(--text-1); }
+
+/* Map controls, stacked over the plate. One positioned wrapper rather than two
+   absolutely-placed rows with a magic vertical offset between them. */
+.mapctl {
+  position: absolute; top: var(--s-5); left: var(--s-5); z-index: 4;
+  display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start;
+}
+.seg.mapview button {
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.seg.mapview button[aria-pressed="true"] {
+  background: var(--surface-1); color: var(--text-1); border-color: var(--line-strong);
+}
+
+/* countries index */
+table.data.countries td { padding-block: var(--s-2); }
+/* the shared .n rule zeroes right padding for flush-right numerics; inside this
+   table a bar sits immediately after, so give the numbers room to breathe */
+table.data.countries td.n, table.data.countries th.n { padding-right: var(--s-4); }
+table.data.countries a { text-decoration-color: var(--line-strong); }
+.bar { display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--surface-2); }
+.bar i { display: block; height: 100%; }
+.bar i + i { margin-left: 2px; }
+
+/* sortable card table */
+.tablebar {
+  display: flex; align-items: center; gap: var(--s-4);
+  flex-wrap: wrap; margin-bottom: var(--s-3);
+}
+.tablebar .seg button { text-transform: none; }
+table.data.sortable th { padding: 0 var(--s-4) var(--s-2) 0; }
+table.data.sortable th.n { text-align: right; }
+table.data.sortable th button {
+  font: inherit; font-family: var(--font-mono); font-size: var(--t-100);
+  color: var(--text-3); background: none; border: 0; padding: 0;
+  cursor: pointer; display: inline-flex; gap: 5px; align-items: baseline;
+}
+table.data.sortable th.n button { flex-direction: row-reverse; }
+table.data.sortable th button:hover { color: var(--text-1); }
+table.data.sortable th[aria-sort] button { color: var(--text-1); }
+.topn { margin-left: var(--s-2); }
+
+.tablebar input[type="search"] {
+  font: inherit; font-family: var(--font-mono); font-size: var(--t-200);
+  padding: var(--s-2) var(--s-3); border-radius: var(--radius);
+  border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text-1);
+  min-width: 220px;
+}
+/* a median over 1-2 cards is not a median; keep it from leading a sort visually */
+table.data td.thin { color: var(--text-3); }
+/* two figures in one tile: keep them on one line so the row stays aligned */
+.stat .n.pair { font-size: var(--t-600); white-space: nowrap; }
+/* the posting date is derived, so it sits a shade back from the registered one */
+table.data td.mut { color: var(--text-2); }
+/* current level-of-detail, beside the shape toggle */
+.seg.mapview .lod {
+  align-self: center; margin-left: var(--s-2);
+  font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-3);
+}
+
+/* Any table wide enough to push the page sideways scrolls inside its own box
+   instead. Without this a 6-column table makes the WHOLE page scroll on a phone,
+   which breaks every other element on it. */
+.scrollx { overflow-x: auto; }
+
+@media (max-width: 720px) {
+  /* Six links plus two buttons cannot share one line on a phone. Wrapping keeps
+     them all reachable; a scrolling bar hides half of them behind a gesture
+     nobody knows is there. */
+  .nav-inner { flex-wrap: wrap; height: auto; padding-block: var(--s-3); row-gap: var(--s-2); }
+  .brand { width: 100%; margin-right: 0; }
+
+  .h1 { max-width: none; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+
+  /* Stack the map's control rows and let each wrap rather than clipping. */
+  .mapctl { top: var(--s-3); left: var(--s-3); max-width: calc(100% - var(--s-6)); }
+  .seg.mapview { flex-wrap: wrap; }
+
+  .filters select, .filters input[type="search"] { max-width: 100%; }
+  .tablebar input[type="search"] { min-width: 0; flex: 1 1 140px; }
+}
+
+@media (max-width: 480px) {
+  /* The level control's "auto · countries" is the widest thing in the bar. */
+  .seg.mapview button { padding: 6px 9px; }
+  .stat { padding: var(--s-3) var(--s-4); }
+}
+
+/* --- touch ---------------------------------------------------------------- */
+/* TAP TARGETS. Measured on a 390px viewport, every segmented-control button was
+   35px tall against a ~44px fingertip. Keyed on `pointer: coarse` because that
+   is the real signal, with a width fallback for the narrow-window case where a
+   browser reports a fine pointer but the layout is phone-shaped anyway. Only the
+   BOX grows — type size, weight and colour are untouched, so nothing about the
+   visual hierarchy changes on desktop. */
+@media (pointer: coarse), (max-width: 720px) {
+  .seg button,
+  .btn,
+  .filters select,
+  .filters input[type="search"] {
+    min-height: 44px;
+  }
+  /* The map controls sit ON the map, so a taller button costs map. Trim the
+     horizontal padding to buy some of it back without shrinking the target. */
+  .seg.mapview button { padding-inline: var(--s-2); }
+}
+
+/* CONTROLS vs MAP. The taller tap targets above cost map area: the two stacked
+   segmented controls covered 18% of a 390px map and 30% of a 320px one. On a
+   phone the level control is the one to give up — "auto" already follows the
+   zoom, which is the behaviour someone wants by default, and the manual
+   override is a desktop refinement. Dropping that row leaves a single 44px
+   strip (~8%) and hands the map back. The shape toggle stays, because arcs vs
+   circles is a real choice, not a refinement. */
+@media (max-width: 560px) {
+  .seg.mapview.level { display: none; }
+}
+
+/* THE CLIPPED PAIR. `.stat .n.pair` is "1,409 / 1,405" set in mono with
+   white-space: nowrap, inside `.stats`, which has overflow: hidden for its
+   rounded corners. At 320px the grid gives each tile ~130px of inner width
+   while the string needs ~140px at --t-600, so the second number was sliced
+   off — the one tile on the page whose whole point is that it is a PAIR.
+   Step the size down and let it wrap at the slash as a last resort; a pair
+   broken over two lines still reads, a pair cut in half does not. */
+@media (max-width: 480px) {
+  .stat .n.pair { font-size: var(--t-400); white-space: normal; }
+}
+
+/* --- homepage masthead ---------------------------------------------------- */
+/* Deliberately boxless. The five figures used to sit in a bordered 5-up grid,
+   which gave a footnote (13 / 19 days) exactly the same visual weight as the
+   headline (2,946) and made the page read as a template — every block a
+   rounded, bordered surface. Hierarchy comes from SIZE now and grouping from
+   whitespace, so the borders have nothing left to do. The text column is also
+   deliberately narrower than the sheet: the empty right-hand third is the
+   asymmetry that stops the masthead being a centred stack. */
+.home-head { max-width: 56ch; }
+
+.home-count {
+  margin: var(--s-7) 0 0;
+  display: flex; align-items: baseline; gap: var(--s-4); flex-wrap: wrap;
+}
+.home-count .v {
+  /* SANS, not mono, and only here. Geist Mono gives the comma a full monospace
+     cell, so at display size "2,946" reads as "2 , 946" — the separator looks
+     like a gap between two numbers. Mono earns its place at caption size, where
+     the columns of digits line up; at 6rem it just breaks the number. Tabular
+     figures keep the digits even without it. */
+  font-family: var(--font-sans); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3.25rem, 8vw, 5.5rem); line-height: 0.9;
+  letter-spacing: -0.04em; color: var(--text-1);
+}
+.home-count .k {
+  font-family: var(--font-mono); font-size: var(--t-200); color: var(--text-3);
+}
+
+/* Everything that is not the headline number is a caption, and reads like one. */
+.home-run {
+  margin: var(--s-5) 0 0;
+  display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6);
+  font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-3);
+}
+.home-run b { font-weight: 500; color: var(--text-2); }
+
+.home-onward { margin-left: auto; }
+.home-onward a { color: var(--text-2); }
+
+/* The map hint used to promise hovering on a device that cannot hover. */
+.hint-touch { display: none; }
+@media (hover: none) {
+  .hint-pointer { display: none; }
+  .hint-touch { display: inline; }
+}
+
+/* --- /project/: a postcard from every country ----------------------------- */
+/* A GRID, not a choropleth. The site already has a map, and at world scale the
+   small origins — Malta, Macao, Isle of Man, Cyprus — disappear, which are
+   exactly the cells worth seeing. A grid gives every country equal weight: one
+   card from Ghana reads as loudly as 401 from the United States.
+   Countries stay in alphabetical order inside each continent rather than being
+   sorted have-first, so the density you see is the real density. */
+.proj-group + .proj-group { margin-top: var(--s-6); }
+
+.proj-head { display: flex; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-3); }
+.proj-head .h2 { margin: 0; }
+.proj-frac { font-family: var(--font-mono); font-size: var(--t-200); color: var(--text-3); }
+.proj-frac b { color: var(--text-1); font-weight: 500; }
+/* A hairline, not a progress bar: it reports a proportion without inviting the
+   reader to "complete" anything. */
+.proj-rail { flex: 1; height: 2px; background: var(--line); border-radius: 1px; min-width: 40px; }
+.proj-rail i { display: block; height: 100%; background: var(--received); border-radius: 1px; }
+
+.proj-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+}
+.proj-cell {
+  /* Square, because each one is a postcard-shaped hole waiting for a scan. */
+  aspect-ratio: 1; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: var(--t-100);
+  background: var(--surface-2); color: var(--text-3);
+  border: 1px solid transparent;
+}
+.proj-cell a, .proj-cell span {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; text-decoration: none; color: inherit;
+}
+/* Received: the locked series orange. No third hue is invented for this page. */
+.proj-cell.is-have { background: var(--received); color: #fff; }
+.proj-cell.is-have a { font-weight: 500; }
+.proj-cell.is-have:hover { filter: brightness(1.12); }
+/* Written to, nothing back yet — outlined in the sent blue, still unfilled,
+   which is exactly the state it describes. */
+.proj-cell.is-sent { background: transparent; border-color: var(--sent); color: var(--text-2); }
+/* Territories sit a shade back from sovereign states without being hidden. */
+.proj-cell.is-territory:not(.is-have) { opacity: 0.55; }
+.proj-cell.is-none { color: var(--text-3); }
+
+@media (max-width: 480px) {
+  .proj-grid { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 3px; }
+}
+
+/* The /project/ tooltip. Same surface, border, radius and shadow as the map's
+   tooltips, so the two read as one component rather than two. Positioned in JS
+   because a 245-cell grid puts cells hard against both edges. */
+#tip {
+  position: absolute; z-index: 40; pointer-events: none;
+  max-width: 260px; padding: 8px 10px;
+  background: var(--surface-1); color: var(--text-1);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+  font-size: 13px; line-height: 1.4;
+}
+#tip b { display: block; font-weight: 600; }
+#tip span { display: block; font-family: var(--font-mono); font-size: var(--t-100); color: var(--text-2); }
+/* MUST come after the rule above: `display: block` there outranks the UA
+   stylesheet's [hidden] { display: none }, so the territory line showed on
+   every country until this was added. Any `display` set on an element that is
+   also toggled with `hidden` needs this partner rule. */
+#tip span[hidden] { display: none; }
+#tip #tip-terr { color: var(--text-3); margin-top: 2px; }
+/* The cell is the hit target, so the focus ring belongs on the cell, not on the
+   inner <a>/<span> that actually takes focus. */
+.proj-cell:has(:focus-visible) { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+.proj-cell a:focus-visible, .proj-cell span:focus-visible { outline: none; }
+
+/* The non-country origins (UN offices) need room for a four-letter code, so
+   they get wider cells. Same three states, same tooltip, same everything else. */
+.proj-grid-wide { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.proj-cell-wide { aspect-ratio: auto; min-height: 46px; }
+
+/* A button that reads as a link (pinned map tooltip actions). */
+.linklike {
+  border: 0; padding: 0; background: none; font: inherit;
+  color: var(--text-1); text-decoration: underline; cursor: pointer;
+}
+
+/* --- card list (phones) ---------------------------------------------------- */
+.cardlist, .sortpick { display: none; }
+@media (max-width: 600px) {
+  .cardtable { display: none; }
+  .cardlist { display: block; list-style: none; margin: 0; padding: 0; }
+  .cardlist li { padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+  .cl-top { display: flex; align-items: center; gap: var(--s-2); }
+  .cl-top i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .cl-top span { margin-left: auto; }
+  .cl-place { margin-top: 2px; font-size: var(--t-200); }
+  .cl-meta { margin-top: 2px; }
+  .sortpick {
+    display: block; font: inherit; font-family: var(--font-mono); font-size: var(--t-200);
+    padding: var(--s-2) var(--s-3); border-radius: var(--radius); min-height: 44px;
+    border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text-1);
+  }
+}
+
+/* --- nav: main links, "more", tools ---------------------------------------- */
+.nav-links { display: flex; align-items: center; gap: var(--s-5); }
+.nav-tools { display: flex; align-items: center; gap: var(--s-2); }
+.more { position: relative; }
+.more summary { list-style: none; cursor: pointer; font-family: var(--font-mono); font-size: var(--t-200); color: var(--text-3); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: " ▾"; font-size: 0.8em; }
+.more summary:hover, .more summary[aria-current="page"] { color: var(--text-1); }
+.more-menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 40;
+  display: flex; flex-direction: column; gap: var(--s-1); min-width: 150px;
+  background: var(--surface-1); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); padding: var(--s-2);
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.nav .more-menu a.link { padding: var(--s-2) var(--s-3); border-radius: 4px; }
+.nav .more-menu a.link:hover { background: var(--surface-2); }
+/* km / mi: both units named, the active one lit */
+.units span { color: var(--text-3); }
+.units span[data-u="metric"] { color: var(--text-1); }
+:root[data-units="imperial"] .units span[data-u="metric"] { color: var(--text-3); }
+:root[data-units="imperial"] .units span[data-u="imperial"] { color: var(--text-1); }
+
+@media (max-width: 720px) {
+  /* Two rows: brand + tools, then the five links + more on one line. */
+  .nav-inner { flex-wrap: wrap; row-gap: var(--s-1); padding-block: var(--s-2); }
+  .brand { width: auto; flex: 1; margin-right: 0; }
+  .nav-tools { order: 1; }
+  .nav-links { order: 2; width: 100%; justify-content: space-between; gap: var(--s-2); }
+  .nav-tools .btn { min-height: 36px; padding-block: 4px; }
+  .nav a.link, .more summary { padding-block: var(--s-2); }
+}
+
+/* --- homepage: headline row above the map, story below -------------------- */
+.home-top {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--s-5) var(--s-7); flex-wrap: wrap;
+  padding-block: var(--s-6) var(--s-5);
+}
+.home-top .h1 { margin: 0; font-size: clamp(1.9rem, 4.2vw, 3rem); max-width: 18ch; }
+.home-top .home-count { margin: 0; }
+.home-top .home-count .v { font-size: clamp(2.6rem, 6vw, 4.5rem); }
+.home-story { padding-top: var(--s-6); }
+.home-story .lede { max-width: 62ch; }
+@media (max-width: 720px) {
+  .home-top { padding-block: var(--s-5) var(--s-4); gap: var(--s-3); }
+}
+
+/* --- dual-thumb range (years) --------------------------------------------- */
+.filters .dual { position: relative; width: 200px; height: 24px; }
+.filters .dual::before, .filters .dual::after {
+  content: ""; position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px;
+}
+.filters .dual::before { left: 8px; right: 8px; background: var(--line-strong); }
+.filters .dual::after {
+  left: calc(8px + (100% - 16px) * var(--a)); right: calc(8px + (100% - 16px) * (1 - var(--b)));
+  background: var(--text-1);
+}
+.filters .dual input[type="range"] {
+  position: absolute; inset: 0; width: 100%; margin: 0; z-index: 1;
+  background: none; pointer-events: none; -webkit-appearance: none; appearance: none;
+}
+.filters .dual input[type="range"]::-webkit-slider-runnable-track { background: none; height: 24px; }
+.filters .dual input[type="range"]::-moz-range-track { background: none; }
+.filters .dual input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; pointer-events: auto; cursor: pointer;
+  width: 16px; height: 16px; margin-top: 4px; border-radius: 50%;
+  background: var(--text-1); border: 2px solid var(--surface-1);
+}
+.filters .dual input[type="range"]::-moz-range-thumb {
+  pointer-events: auto; cursor: pointer; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--text-1); border: 2px solid var(--surface-1);
+}
+@media (max-width: 720px) { .filters .dual { width: 160px; } }
+
+/* An odd number of tiles on a phone left an empty box in the 2-up grid; the
+   last tile takes the full row instead. */
+@media (max-width: 480px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* arcs are off at country level: the toggle reads as unavailable, not broken */
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }

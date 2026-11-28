@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import AllCards from "../components/AllCards";
+import summary from "../../public/data/summary.json";
+
+const n = new Intl.NumberFormat("en-US");
+const t = summary.totals;
+---
+<Base title="All postcards, postcrossed" description="Every postcard sent and received, in one list.">
+  <div class="sheet region">
+    <h1 class="h1-sub">All {n.format(t.cards)} postcards</h1>
+    <p class="note" style="margin-bottom:var(--s-5)">
+      Everything, both directions, every country, newest first. Sort by any column,
+      filter to sent or received, or search for a town, a country or a card id.
+      Postcrossing records only the registration date, so the posting date is worked
+      back from the transit time and is accurate to the day.
+    </p>
+    <div class="card">
+      <AllCards client:only="react" />
+    </div>
+  </div>
+</Base>

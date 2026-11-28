@@ -1,0 +1,33 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Base title="Notes, postcrossed" description="Notes on the postcards, the people, and building this site.">
+  <div class="sheet region">
+  <h1 class="h1-sub">Notes</h1>
+  <p class="note" style="margin-bottom:var(--s-6)">
+    Stories behind particular cards, and notes on how this thing is built.
+  </p>
+
+  {posts.length === 0 ? (
+    <p class="note">Nothing here yet. Drop a Markdown file in <code>src/content/blog/</code>.</p>
+  ) : (
+    <ul class="postlist">
+      {posts.map((p) => (
+        <li>
+          <a href={`/blog/${p.id}/`}>
+            <div class="h2">{p.data.title}</div>
+            {p.data.summary && <p class="note" style="margin:var(--s-1) 0 0">{p.data.summary}</p>}
+            <div class="mono" style="margin-top:var(--s-2)">
+              {p.data.date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  </div>
+</Base>

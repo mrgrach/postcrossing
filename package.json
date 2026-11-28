@@ -1,0 +1,40 @@
+{
+  "name": "postcrossing-map",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "fetch": "node scripts/fetch.mjs",
+    "data": "python3 scripts/archive.py && python3 scripts/build_dataset.py",
+    "refresh": "bash scripts/refresh.sh",
+    "deploy": "bash scripts/deploy.sh",
+    "archive": "python3 scripts/archive.py",
+    "unknown": "python3 scripts/unknown-members.py"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.9",
+    "@astrojs/react": "^4.4.2",
+    "@deck.gl/core": "^9.1.15",
+    "@deck.gl/layers": "^9.1.15",
+    "@deck.gl/mapbox": "^9.4.0",
+    "@deck.gl/react": "^9.1.15",
+    "astro": "^5.15.11",
+    "maplibre-gl": "^5.9.0",
+    "pmtiles": "^4.5.0",
+    "protomaps-themes-base": "^4.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-map-gl": "^8.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2"
+  },
+  "allowScripts": {
+    "esbuild@0.27.7": true,
+    "esbuild@0.25.12": true
+  }
+}

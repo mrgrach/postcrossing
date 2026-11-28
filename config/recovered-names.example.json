@@ -1,0 +1,4 @@
+{
+  "_comment": "Names recovered by hand for accounts Postcrossing no longer reports — from old notification emails, say. Copy this file to recovered-names.json and fill it in. See data/unknown-members.csv for the list of cards that need one, newest first.",
+  "_format": "postcard id -> the member's username"
+}

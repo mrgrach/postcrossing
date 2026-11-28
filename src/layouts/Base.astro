@@ -1,0 +1,137 @@
+---
+import "../styles/global.css";
+import { BASEMAP } from "../lib/basemap";
+
+interface Props { title: string; description?: string }
+const { title, description = "A decade of postcards, mapped." } = Astro.props;
+const path = Astro.url.pathname;
+// Five main pages stay visible; the rest sit under "more" so the bar fits one
+// line on a phone. "globe" is an experiment and "notes" has one post so far.
+const nav = [
+  { href: "/", label: "map" },
+  { href: "/explore/", label: "explore" },
+  { href: "/cards/", label: "cards" },
+  { href: "/countries/", label: "countries" },
+  { href: "/stats/", label: "stats" },
+];
+const more = [
+  { href: "/project/", label: "project" },
+  { href: "/globe/", label: "globe (beta)" },
+  { href: "/blog/", label: "notes" },
+];
+const inMore = more.some((m) => path.startsWith(m.href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <script is:inline>
+      // Stamp the saved theme and units before first paint so there is no flash.
+      try {
+        const t = localStorage.getItem("theme");
+        if (t) document.documentElement.dataset.theme = t;
+        const u = localStorage.getItem("units");
+        if (u === "imperial") document.documentElement.dataset.units = u;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="sheet nav-inner">
+        <a class="brand" href="/">postcrossed</a>
+        <div class="nav-links">
+          {nav.map((n) => (
+            <a class="link" href={n.href} aria-current={(n.href === "/" ? path === "/" : path.startsWith(n.href)) ? "page" : undefined}>{n.label}</a>
+          ))}
+          <details class="more" id="more">
+            <summary class="link" aria-current={inMore ? "page" : undefined}>more</summary>
+            <div class="more-menu">
+              {more.map((m) => (
+                <a class="link" href={m.href} aria-current={path.startsWith(m.href) ? "page" : undefined}>{m.label}</a>
+              ))}
+            </div>
+          </details>
+        </div>
+        <div class="nav-tools">
+          <button id="units" class="btn units" type="button" aria-label="Switch between kilometres and miles">
+            <span data-u="metric">km</span> / <span data-u="imperial">mi</span>
+          </button>
+          <button id="theme" class="btn" type="button" aria-label="Toggle dark mode">theme</button>
+        </div>
+      </div>
+    </nav>
+
+    <main><slot /></main>
+
+    <footer class="foot">
+      <div class="sheet">
+        <p>Built by hand from my own Postcrossing history.</p>
+        <p>
+          Data refreshed by a script I wrote. Basemap{" "}
+          {BASEMAP === "protomaps" ? (
+            <><a href="https://protomaps.com">Protomaps</a>, served from this host</>
+          ) : (
+            <a href="https://carto.com/">CARTO</a>
+          )}, <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.
+          Place names <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        </p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      // Static pages render metric and carry the imperial string in data-alt;
+      // swapping is a text substitution, so the pages stay static and work with
+      // JS disabled (they just stay metric). React islands read the same stamp
+      // on <html> through useUnits().
+      (function () {
+        const btn = document.getElementById("units");
+        const apply = (u) => {
+          const el = document.documentElement;
+          if (u === "imperial") el.dataset.units = "imperial";
+          else delete el.dataset.units;
+          document.querySelectorAll("[data-alt]").forEach((n) => {
+            if (n.dataset.orig === undefined) n.dataset.orig = n.textContent;
+            n.textContent = u === "imperial" ? n.dataset.alt : n.dataset.orig;
+          });
+          if (btn) btn.setAttribute("aria-pressed", u === "imperial" ? "true" : "false");
+        };
+        let cur = "metric";
+        try { if (localStorage.getItem("units") === "imperial") cur = "imperial"; } catch {}
+        apply(cur);
+        btn?.addEventListener("click", () => {
+          cur = cur === "imperial" ? "metric" : "imperial";
+          apply(cur);
+          try { localStorage.setItem("units", cur); } catch {}
+        });
+      })();
+
+      // close the "more" menu on an outside click or Escape
+      (function () {
+        const m = document.getElementById("more");
+        if (!m) return;
+        document.addEventListener("click", (e) => { if (m.open && !m.contains(e.target)) m.open = false; });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") m.open = false; });
+      })();
+
+      document.getElementById("theme")?.addEventListener("click", () => {
+        const el = document.documentElement;
+        const now = el.dataset.theme
+          ? el.dataset.theme
+          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const next = now === "dark" ? "light" : "dark";
+        el.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch {}
+      });
+    </script>
+  </body>
+</html>

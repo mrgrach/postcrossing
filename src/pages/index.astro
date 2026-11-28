@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroMap from "../components/HeroMap";
+import summary from "../../public/data/summary.json";
+
+const n = new Intl.NumberFormat("en-US");
+const t = summary.totals;
+const km = `${(t.km / 1e6).toFixed(1)}M`;
+const mi = `${(t.miles / 1e6).toFixed(1)}M`;
+---
+<Base title="postcrossed, a decade of postcards mapped">
+  {/* The map is the point of the site, so it comes first: headline and the one
+      big number above it, the story and the smaller figures below. It used to
+      sit under a full paragraph and start below the fold on a laptop. */}
+  <div class="sheet home-top">
+    <h1 class="h1">Every postcard I have sent and received.</h1>
+    <p class="home-count">
+      <span class="v">{n.format(t.cards)}</span>
+      <span class="k">postcards since 2015</span>
+    </p>
+  </div>
+
+  <div class="plate">
+    <HeroMap client:only="react" height="clamp(340px, 64vh, 660px)" />
+    <div class="legend" style="margin-top:var(--s-3)">
+      <span><i style="background:var(--sent)"></i>sent</span>
+      <span><i style="background:var(--received)"></i>received</span>
+      <span class="hint-pointer">drag to pan, scroll to zoom, hover a circle to see its arcs</span>
+      <span class="hint-touch">drag to pan, pinch to zoom, tap an arc for the card</span>
+      <span class="home-onward">
+        <a href="/explore/">explore with filters</a> · <a href="/stats/">read the numbers</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="sheet home-story">
+    <p class="lede">
+      {n.format(t.sent)} sent and {n.format(t.received)} received since 2015, across {t.countries}
+      countries. Each one is an arc from wherever I was standing to whoever opened the mailbox.
+      They are two separate crowds: {n.format(t.sentTo)} people I wrote to, {n.format(t.receivedFrom)}
+      who wrote to me, and not one name on both lists. In eleven years the draw has never handed
+      me the same person twice.
+    </p>
+    <p class="home-run">
+      {/* The 2,946 above is POSTCARDS. The people figures are smaller and were
+          being read as postcard counts, because "wrote to / heard from" never
+          says what is being counted. Both now name their unit, and the
+          sent/received split is shown so the headline total visibly adds up. */}
+      <span><b>{n.format(t.sent)} / {n.format(t.received)}</b> sent / received</span>
+      <span><b>{t.countries}</b> countries</span>
+      <span><b>{n.format(t.sentTo)} / {n.format(t.receivedFrom)}</b> people I wrote to / heard from</span>
+      <span><b data-alt={mi}>{km}</b> <span data-alt="miles travelled">km travelled</span></span>
+      <span><b>{summary.medianDays.sent} / {summary.medianDays.received}</b> days there / days back</span>
+    </p>
+  </div>
+</Base>

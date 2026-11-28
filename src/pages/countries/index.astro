@@ -1,0 +1,119 @@
+---
+import { shortName } from "../../lib/names";
+import Base from "../../layouts/Base.astro";
+import summary from "../../../public/data/summary.json";
+
+const n = new Intl.NumberFormat("en-US");
+const rows = summary.allCountries;
+const max = Math.max(...rows.map((r) => r.total));
+---
+<Base title="Countries, postcrossed" description="Every country these postcards have reached, and what came back.">
+  <div class="sheet region">
+    <h1 class="h1-sub">{rows.length} countries</h1>
+    <p class="note" style="margin-bottom:var(--s-5)">
+      Every country a card has gone to or come from. Pick one to see its own map and
+      every postcard listed. Median transit times drawn from fewer than five cards
+      are dimmed, because a "median" of one postcard is just that postcard.
+    </p>
+
+    <div class="tablebar">
+      <input id="q" type="search" placeholder="filter countries" aria-label="Filter countries" />
+      <span class="count" id="shown">{rows.length} shown</span>
+    </div>
+
+    <!-- Sorting and filtering are progressive: without JS this is a plain table,
+         already ordered by volume. 61 rows, so no island and no hydration. -->
+    <div class="scrollx">
+    <table class="data countries sortable" id="t">
+      <thead>
+        <tr>
+          <th><button type="button" data-k="name">country</button></th>
+          <th class="n"><button type="button" data-k="sent">sent</button></th>
+          <th class="n"><button type="button" data-k="received">received</button></th>
+          <th><button type="button" data-k="total" aria-sort="descending">share<span aria-hidden="true">▼</span></button></th>
+          <th><button type="button" data-k="topn">top town</button></th>
+          <th class="n"><button type="button" data-k="days">median days</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr
+            data-name={r.name.toLowerCase()}
+            data-sent={r.sent}
+            data-received={r.received}
+            data-total={r.total}
+            data-topn={r.topCity ? r.topCity.n : 0}
+            data-days={r.medianDays}
+            data-town={(r.topCity ? r.topCity.place : "").toLowerCase()}
+          >
+            <td><a href={`/countries/${r.code.toLowerCase()}/`} title={r.name}>{shortName(r.name)}</a></td>
+            <td class="n">{n.format(r.sent)}</td>
+            <td class="n">{n.format(r.received)}</td>
+            <td style="width:30%">
+              <span class="bar" title={`${r.total} cards`}>
+                <i style={`width:${(r.sent / max) * 100}%;background:var(--sent)`}></i>
+                <i style={`width:${(r.received / max) * 100}%;background:var(--received)`}></i>
+              </span>
+            </td>
+            <td>
+              {r.topCity ? (
+                <>{r.topCity.place}<span class="mono topn">{r.topCity.n}</span></>
+              ) : <span style="color:var(--text-3)">-</span>}
+            </td>
+            <td class={r.total < 5 ? "n thin" : "n"}
+                title={r.total < 5 ? `from only ${r.total} card${r.total === 1 ? "" : "s"}` : undefined}>
+              {r.medianDays}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <script is:inline>
+    (function () {
+      const body = document.querySelector("#t tbody");
+      const all = [...body.rows];
+      const q = document.getElementById("q");
+      const shown = document.getElementById("shown");
+      let key = "total", asc = false;
+
+      function apply() {
+        const needle = q.value.trim().toLowerCase();
+        const keep = all.filter(
+          (r) => !needle || r.dataset.name.includes(needle) || r.dataset.town.includes(needle),
+        );
+        const text = key === "name";
+        keep.sort((a, b) => {
+          const va = text ? a.dataset.name : +a.dataset[key];
+          const vb = text ? b.dataset.name : +b.dataset[key];
+          const d = text ? String(va).localeCompare(String(vb)) : va - vb;
+          return asc ? d : -d;
+        });
+        body.replaceChildren(...keep);
+        shown.textContent =
+          keep.length === all.length ? `${all.length} shown` : `${keep.length} of ${all.length}`;
+      }
+
+      document.querySelectorAll("#t thead button").forEach((b) => {
+        b.addEventListener("click", () => {
+          const k = b.dataset.k;
+          // Names read naturally A->Z; every other column is most useful biggest-first.
+          if (k === key) asc = !asc;
+          else { key = k; asc = k === "name"; }
+          document.querySelectorAll("#t thead th").forEach((th) => th.removeAttribute("aria-sort"));
+          b.closest("th").setAttribute("aria-sort", asc ? "ascending" : "descending");
+          document.querySelectorAll("#t thead button span").forEach((s) => s.remove());
+          const caret = document.createElement("span");
+          caret.setAttribute("aria-hidden", "true");
+          caret.textContent = asc ? "▲" : "▼";
+          b.appendChild(caret);
+          apply();
+        });
+      });
+
+      q.addEventListener("input", apply);
+      document.querySelector('#t thead th:nth-child(4)').setAttribute("aria-sort", "descending");
+    })();
+  </script>
+</Base>

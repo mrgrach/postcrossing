@@ -1,0 +1,147 @@
+---
+import Base from "../layouts/Base.astro";
+import summary from "../../public/data/summary.json";
+import cardsJson from "../../public/data/cards.json";
+import { cardUrl, CARD_LINK_REL } from "../lib/postcrossing";
+
+const n = new Intl.NumberFormat("en-US");
+const r = summary.records;
+const t = summary.totals;
+const fd = (u: number) =>
+  new Date(u * 1000).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+// Milestones, by registration date. The charts that used to open this page
+// (per year, transit time, top countries) were the same three as /explore/,
+// unfiltered; they live there now and this page tells the story instead.
+type C = { id: string; dir: string; country_name: string; received: number; days: number; km: number };
+const byDate = [...(cardsJson as C[])].sort((a, b) => a.received - b.received);
+const nth = (k: number) => byDate[k - 1];
+const marks = [1, 500, 1000, 1500, 2000, 2500, 3000].filter((k) => k <= byDate.length);
+const busiestYear = [...summary.perYear].sort((a, b) => (b.sent + b.received) - (a.sent + a.received))[0];
+const monthCount = new Map<string, number>();
+for (const c of byDate) {
+  const k = new Date(c.received * 1000).toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
+  monthCount.set(k, (monthCount.get(k) ?? 0) + 1);
+}
+const [busiestMonth, busiestMonthN] = [...monthCount.entries()].sort((a, b) => b[1] - a[1])[0];
+const firstYear = new Date(byDate[0].received * 1000).getUTCFullYear();
+const lastYear = new Date(byDate[byDate.length - 1].received * 1000).getUTCFullYear();
+const years = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen"][lastYear - firstYear] ?? String(lastYear - firstYear);
+const Years = years[0].toUpperCase() + years.slice(1);
+
+const records = [
+  { l: "fastest", c: r.fastest, v: `${r.fastest.days} days` },
+  { l: "slowest", c: r.slowest, v: `${r.slowest.days} days` },
+  { l: "farthest", c: r.farthest, v: `${n.format(r.farthest.km)} km`, alt: `${n.format(r.farthest.miles)} mi` },
+  { l: "closest", c: r.nearest, v: `${n.format(r.nearest.km)} km`, alt: `${n.format(r.nearest.miles)} mi` },
+];
+---
+<Base title="Stats, postcrossed" description={`${Years} years of postcards in numbers.`}>
+  <div class="sheet region stack-5">
+    <div>
+      <h1 class="h1-sub">{Years} years in numbers.</h1>
+      <p class="note">
+        Computed from my own account at build time. Nothing is rounded for effect. For charts by
+        year, transit time and country, with filters, see <a href="/explore/">explore</a>.
+      </p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="n">{n.format(t.cards)}</span><span class="l">postcards, {firstYear} to {lastYear}</span></div>
+      <div class="stat"><span class="n">{busiestYear.year}</span><span class="l">busiest year, {n.format(busiestYear.sent + busiestYear.received)} cards</span></div>
+      <div class="stat"><span class="n">{busiestMonthN}</span><span class="l">cards in {busiestMonth}, the busiest month</span></div>
+      <div class="stat"><span class="n">{summary.medianDays.sent} / {summary.medianDays.received}</span><span class="l">median days out / back</span></div>
+    </div>
+
+    <div class="card">
+      <div class="h2">Record holders</div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:var(--s-4)">
+        {records.map((x) => (
+          <div>
+            <div class="mono">{x.l}</div>
+            <div class="num" style="font-size:var(--t-600);line-height:1.2" data-alt={x.alt}>{x.v}</div>
+            <div class="note">{x.c.dir === "sent" ? "to" : "from"} {x.c.country_name}, {fd(x.c.received)}</div>
+            <a class="mono cardlink" href={cardUrl(x.c.id)} target="_blank" rel={CARD_LINK_REL}>{x.c.id}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="h2">Milestones</div>
+      <div class="scrollx"><table class="data" style="max-width:640px;margin-top:var(--s-3)">
+        <tbody>
+          {marks.map((k) => {
+            const c = nth(k);
+            return (
+              <tr>
+                <td class="mono">{k === 1 ? "first card" : `${n.format(k)}th`}</td>
+                <td>{fd(c.received)}</td>
+                <td style="color:var(--text-3)">{c.dir === "sent" ? "to" : "from"} {c.country_name.replace("United States of America", "United States")}</td>
+                <td class="n"><a class="mono cardlink" href={cardUrl(c.id)} target="_blank" rel={CARD_LINK_REL}>{c.id}</a></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <div class="h2">Where the cards actually came from</div>
+      <p class="note" style="margin:var(--s-2) 0 var(--s-4)">
+        {n.format(summary.cities)} distinct towns and cities. Postcrossing stores each member's
+        location as a GeoNames point, so 92% of them match a gazetteer record exactly rather
+        than by proximity.
+      </p>
+      <div class="scrollx"><table class="data" style="max-width:520px">
+        <tbody>
+          {summary.topCities.slice(0, 12).map((c) => (
+            <tr>
+              <td>{c.place}</td>
+              <td style="color:var(--text-3)">{c.country}</td>
+              <td class="n">{n.format(c.n)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <div class="h2">Nobody twice</div>
+      <p class="note" style="margin-top:var(--s-2);font-size:var(--t-300)">
+        Postcrossing draws your next correspondent at random from its whole membership, and in
+        {years} years it has never drawn the same person twice. Of the {n.format(t.partners)} people
+        I can still put a name to, every single one appears exactly once. The
+        {n.format(t.sentTo)} I wrote to and the {n.format(t.receivedFrom)} who wrote to me are
+        entirely separate crowds: {t.mutual} names appear on both lists.
+      </p>
+      <p class="note" style="margin-top:var(--s-3)">
+        The true number of people is somewhere between {n.format(t.partners + 1)} and
+        {n.format(t.partners + t.partnersUnknown)}, and cannot be pinned down. A further
+        {t.partnersUnknown} cards carry no username because those accounts have since been
+        deleted, and a deleted account cannot be told apart from another deleted account. If they
+        are all different people, which the complete absence of repeats among the
+        {n.format(t.partners)} named ones makes very likely, then the answer is
+        {n.format(t.partners + t.partnersUnknown)} people for {n.format(t.cards)} cards: one each,
+        nobody twice.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="h2">Where I posted from</div>
+      <p class="note" style="margin:var(--s-2) 0 var(--s-4)">
+        Postcrossing stores only your current address, so the history was recovered from the
+        distances themselves. Each card's distance was computed from wherever I lived at the time.
+      </p>
+      <div class="scrollx"><table class="data" style="max-width:420px">
+        <tbody>
+          {summary.origins.map((o) => (
+            <tr>
+              <td>{o.name}</td>
+              <td class="n">{n.format(o.n)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import Explorer from "../components/Explorer";
+---
+<Base title="Explore, postcrossed" description="Filter a decade of postcards by direction, year, country and transit time.">
+  <div class="sheet region">
+    <h1 class="h1-sub">Slice it however you like.</h1>
+    <p class="note" style="margin-bottom:var(--s-5)">
+      Every filter is written into the URL, so any view you land on is a link you can share.
+    </p>
+    <Explorer client:only="react" />
+  </div>
+</Base>

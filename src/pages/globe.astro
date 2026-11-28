@@ -1,0 +1,10 @@
+---
+import Base from "../layouts/Base.astro";
+import GlobeMap from "../components/GlobeMap";
+---
+<Base title="globe (experiment) · postcrossed">
+  <div class="sheet region">
+    <p class="lede">Experiment: the same postcards on a 3D globe. Drag to turn it, scroll to zoom, hover a circle to see its arcs.</p>
+    <GlobeMap client:only="react" />
+  </div>
+</Base>
